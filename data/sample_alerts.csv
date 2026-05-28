@@ -1,0 +1,13 @@
+alert_id,message,severity_system,service_name,environment,timestamp,freq_last_hour,error_rate
+ALT-001,"Payment gateway down in production, error rate 92%, please escalate to on-call. Incident 45m.",high,payment-gateway,production,2026-05-27 09:10:00,12,92
+ALT-002,"Auth service timeout detected, users failed login for 30m, notify team.",high,auth-service,prod,2026-05-27 10:25:00,10,76
+ALT-003,"Batch reporting delay in staging, average latency 18%, please check.",medium,reporting-service,staging,2026-05-27 11:00:00,4,18
+ALT-004,"Core banking API unreachable, major outage, contact incident manager immediately.",critical,core-banking-api,production,2026-05-27 14:42:00,20,88
+ALT-005,"Mobile app notification service degraded in dev, error rate 9%.",low,notif-service,dev,2026-05-27 19:20:00,2,9
+ALT-006,"Transaction engine val=0 from monitoring probe, critical condition for 1h.",critical,transaction-engine,prod,2026-05-27 08:05:00,16,81
+ALT-007,"Inventory sync fail in test environment, retry succeeded after 5m.",medium,inventory-sync,test,2026-05-27 15:14:00,5,22
+ALT-008,"Database connection timeout on payment-gateway, urgent attention needed.",high,payment-gateway,production,2026-05-27 22:10:00,14,67
+ALT-009,"CPU usage high 85% on analytics-service in production, please inform infra.",medium,analytics-service,production,2026-05-27 13:08:00,7,35
+ALT-010,"User profile API unavailable, outage detected, escalate and notify on-call.",high,user-profile-api,production,2026-05-27 16:31:00,11,74
+ALT-011,"Cache cluster warning in staging, memory 65%, monitor only.",low,cache-service,staging,2026-05-27 12:12:00,3,15
+ALT-012,"Auth service recovered (up) after restart, previous downtime 10m.",medium,auth-service,prod,2026-05-27 17:45:00,6,28
