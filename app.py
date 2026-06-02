@@ -30,7 +30,9 @@ def load_sample_data() -> pd.DataFrame:
 
 
 def run_scoring_pipeline(df_input: pd.DataFrame, core_services: List[str]) -> pd.DataFrame:
+    # Normalisasi skema kolom input agar konsisten untuk seluruh pipeline.
     df = ensure_required_columns(df_input)
+    # Ekstraksi fitur rule-based (scanner -> parser -> translator).
     df_features = extract_features_dataframe(df, core_services=core_services)
 
     urgency_scores = []
@@ -53,6 +55,7 @@ def run_scoring_pipeline(df_input: pd.DataFrame, core_services: List[str]) -> pd
             return default
 
     scoring_features = list(FEATURE_WEIGHTS.keys())
+    # Evaluator: hitung skor berbobot dan label prioritas untuk setiap alert.
     for _, row in df_features.iterrows():
         feature_dict: Dict[str, float] = {f: _safe_float(row.get(f, 0.0)) for f in scoring_features}
         score, level = score_and_label(feature_dict)
@@ -141,6 +144,7 @@ def main() -> None:
     use_sample = st.checkbox("Gunakan sample data jika belum ada input/upload", value=True)
 
     df_source = pd.DataFrame()
+    # Prioritas sumber data: input manual > upload file > sample data.
     if "manual_df" in st.session_state and not st.session_state["manual_df"].empty:
         df_source = st.session_state["manual_df"]
     elif not df_uploaded.empty:
@@ -189,6 +193,7 @@ def main() -> None:
     if filters_reset:
         st.info("Ada filter yang kosong, sehingga otomatis direset ke semua opsi.")
 
+    # Dataset hasil yang dipakai oleh semua komponen tampilan di bawah.
     filtered = df_result[
         df_result["priority_level"].isin(selected_priority)
         & df_result["service_name"].astype(str).isin(selected_service)
@@ -200,6 +205,7 @@ def main() -> None:
     if filtered.empty:
         st.info("Tidak ada data setelah filter, ringkasan NLP rule-based tidak dapat ditampilkan.")
     else:
+        # Pilih satu alert untuk menampilkan jejak NLP yang lebih detail.
         alert_options = filtered["alert_id"].astype(str).tolist()
         selected_alert_id = st.selectbox(
             "Pilih alert untuk melihat detail NLP",
@@ -235,6 +241,7 @@ def main() -> None:
             st.write(f"Priority Level: **{level_value}**")
 
         st.markdown("**Penjelasan Per Langkah (1 alert)**")
+        # Breakdown kontribusi tiap fitur terhadap skor akhir.
         contributions = []
         for feature_name, weight in FEATURE_WEIGHTS.items():
             feature_value = float(pd.to_numeric(selected_row.get(feature_name, 0.0), errors="coerce") or 0.0)
@@ -333,6 +340,7 @@ def main() -> None:
         st.plotly_chart(fig_comp, use_container_width=True)
 
     st.subheader("Download Hasil")
+    # Export hasil akhir agar dapat dipakai untuk analisis lanjutan / lampiran penelitian.
     csv_data = filtered.to_csv(index=False).encode("utf-8")
     excel_data = to_excel_bytes(filtered, sheet_name="urgency_results")
     d1, d2 = st.columns(2)
@@ -345,5 +353,7 @@ def main() -> None:
     )
 
 
+# Entry point aplikasi Streamlit:
+# Menjalankan seluruh alur dashboard (input -> ekstraksi fitur -> scoring -> visualisasi -> export).
 if __name__ == "__main__":
     main()
